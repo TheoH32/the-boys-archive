@@ -1,5 +1,5 @@
 """Turns tools/raw.json (pulled from ESPN) into data.js. Run: python3 tools/build.py"""
-import json, pathlib
+import datetime, json, pathlib, zoneinfo
 
 HERE = pathlib.Path(__file__).parent
 raw = json.loads((HERE / "raw.json").read_text())
@@ -9,6 +9,7 @@ SLOT = {0: "QB", 2: "RB", 4: "WR", 6: "TE", 23: "FLEX", 16: "DST", 17: "K", 20: 
 ORDER = [0, 2, 4, 6, 23, 16, 17, 20, 21]
 ELIG = {0: ["QB"], 2: ["RB"], 4: ["WR"], 6: ["TE"], 16: ["DST"], 17: ["K"], 23: ["RB", "WR", "TE"]}
 BENCH = (20, 21)
+ET = zoneinfo.ZoneInfo("America/New_York")
 pos = lambda p: POS.get(N.get(str(p), ["", 0])[1], "?")
 
 
@@ -51,6 +52,24 @@ def season(y):
     games = [dict(w=g["w"], t={"NONE": "", "WINNERS_BRACKET": "W", "WINNERS_CONSOLATION_LADDER": "C", "LOSERS_CONSOLATION_LADDER": "L"}[g["t"]],
                   h=g["h"][0], hs=g["h"][1], a=g["a"][0], as_=g["a"][1]) for g in d["games"] if g.get("a") and g.get("h")]
     played = [g for g in games if g["hs"] or g["as_"]]
+
+    def comeback(g):
+        """The winner's biggest deficit going into Sunday night or Monday, and who was still to play."""
+        win, lose = (g["h"], g["a"]) if g["hs"] > g["as_"] else (g["a"], g["h"])
+        ev = [(d["pro"][str(e[5])][2][str(g["w"])][0] if e[2] else 0, t, e[2] or 0, e[0]) for t in (win, lose) for e in box[g["w"]][t] if e[1] not in BENCH]
+        best = [0]
+        for k in {e[0] for e in ev if e[0]}:
+            at = datetime.datetime.fromtimestamp(k / 1000, ET)
+            if at.weekday() == 0 or at.weekday() == 6 and at.hour >= 19:
+                down = round(sum(p if t == lose else -p for s, t, p, _ in ev if s < k), 2)
+                if down > best[0]:
+                    best = [down, "Monday" if at.weekday() == 0 else "Sunday night", [p for s, t, _, p in ev if s >= k and t == win]]
+        return best
+
+    for g in played:
+        c = comeback(g)
+        if c[0]:
+            g["cb"] = c
     reg = d["sched"]["reg"]
 
     def where(w, p):

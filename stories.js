@@ -18,6 +18,7 @@ window.STORIES = {
     },
     lead: {
       title: "Four seconds",
+      num: "0:04",
       body: [
         "On Thursday, Dec 31, reports said Christian McCaffrey would likely miss Week 17 with a kidney issue. McCaffrey is Drew's first-round pick. His backup on the 49ers, Kaelon Black, was sitting in free agency.",
         "Theo got there first. Black was in Theo's lineup at 3:42:00 PM. Four seconds later, Drew moved McCaffrey to the bench.",
@@ -126,5 +127,31 @@ window.STORIES = {
       ["74 minutes", "The trade that got undone", "On Dec 1 Theo and Ty swapped four players for four. Davante Adams, Mike Evans, Dalvin Cook and Kenneth Walker III went to Theo. They traded back 74 minutes later."],
       ["49.80", "Theo's first comeback", "In Week 1 Theo trailed Brady by 49.80 before the late games. Justin Jefferson scored 34.9, Saquon Barkley scored 30.4, and Theo won by 22.18."]
     ]
+  }
+};
+
+// The Hall of fame page. Everything on it is ranked from data.js except what is here.
+window.HALL = {
+  // Hand-picked stories from above: [year, title].
+  moments: [
+    [2026, "Four seconds"],
+    [2025, "Derrick Henry wins the final"],
+    [2024, "Chase's big night"],
+    [2023, "The trade that won the title"],
+    [2022, "The final that never finished"],
+    [2022, "The trade that got undone"]
+  ],
+  // Longer text for a No. 1, found by the number it shows. If a new No. 1 comes along, the old note stops showing by itself.
+  notes: {
+    "209.26": [2023, "The highest score ever"],
+    "292.1": [2026, "The steal of the draft"],
+    "327.9": [2024, "Jayden Daniels, off the waiver wire"],
+    "62.24": "Elliot had four players left, split between Sunday and Monday night. A.J. Brown scored 24.7, Jordan Addison scored 29.3, and Elliot beat Ty 134.56 to 123.30.",
+    "6-9 over 14-1": [2026, "The 14-1 team goes home"],
+    "452 to 46": [2022, "The worst trade ever"],
+    "−202": [2024, "The third pick"],
+    "39.8": [2023, "The worst bench call ever"],
+    "175.60": [2025, "The highest-scoring game ever"],
+    "-2.00": [2024, "The worst score ever"]
   }
 };

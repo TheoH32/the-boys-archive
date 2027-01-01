@@ -1,4 +1,4 @@
-const { players, seasons } = window.DATA, STORIES = window.STORIES;
+const { players, seasons } = window.DATA, STORIES = window.STORIES, HALL = window.HALL;
 const YEARS = Object.keys(seasons).sort().reverse();
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const fix = (n, d = 1) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -17,8 +17,8 @@ const named = t => own(...OWNERS.filter(o => new RegExp(`\\b${o}\\b`).test(t)));
 
 // Every finished game once per side: {y, w, t, me, them, pf, pa}
 const LOG = YEARS.flatMap(y => seasons[y].games.filter(isOver).flatMap(g => [
-  { y, w: g.w, t: g.t, me: team(y, g.h).o, them: team(y, g.a).o, pf: g.hs, pa: g.as_ },
-  { y, w: g.w, t: g.t, me: team(y, g.a).o, them: team(y, g.h).o, pf: g.as_, pa: g.hs }]))
+  { y, w: g.w, t: g.t, me: team(y, g.h).o, them: team(y, g.a).o, pf: g.hs, pa: g.as_, cb: g.cb },
+  { y, w: g.w, t: g.t, me: team(y, g.a).o, them: team(y, g.h).o, pf: g.as_, pa: g.hs, cb: g.cb }]))
   .sort((a, b) => a.y - b.y || a.w - b.w);
 // Every player week: {y, w, o, p, slot, pts}
 const PLAYS = YEARS.flatMap(y => Object.entries(seasons[y].box).flatMap(([w, b]) => Object.entries(b).flatMap(([t, r]) =>
@@ -169,8 +169,62 @@ function managers() {
   return `<section class="band turf"><div class="in"><h1>Managers</h1><p>Everyone who has played, with the numbers from every lineup they set.</p></div></section><section class="band"><div class="in">${cards}</div></section>`;
 }
 
+/* ---------- hall of fame: each item is {o: people, y: year, when, num, head, text} ---------- */
+function hall() {
+  const five = (a, f) => [...a].sort((x, z) => f(z) - f(x)).slice(0, 5), at = g => `Week ${g.w}, ${g.y}`, list = a => [a.slice(0, -1).join(", "), a.at(-1)].filter(Boolean).join(" and ");
+  const wins = LOG.filter(g => g.pf > g.pa), losses = LOG.filter(g => g.pf < g.pa), line = (y, o) => seasons[y].teams.find(t => t.o === o), wl = t => `${t.w}-${t.l}`;
+  const got = {}; for (const p of starts) { const k = got[`${p.y} ${p.o} ${p.p}`] ??= { n: 0, pts: 0 }; k.n++; k.pts += p.pts; }
+  const picks = YEARS.flatMap(y => seasons[y].draft.map(([r, n, t, p, pts]) => ({ y, r, n, o: team(y, t).o, p, pts, as: got[`${y} ${team(y, t).o} ${p}`] ?? { n: 0, pts: 0 } }))).filter(p => !["K", "DST"].includes(players[p.p]?.[1]));
+  const norm = [1, 2].map(r => { const a = picks.filter(p => p.r === r); return sum(a, p => p.pts) / a.length; });
+  const swaps = YEARS.flatMap(y => seasons[y].trades.map(t => ({ y, w: t.w, s: t.ab.map(id => { const m = t.m.filter(m => m[0] === id); return { o: team(y, id).o, n: m.map(m => name(m[1])), pts: sum(m, m => m[3]) }; }).sort((a, b) => b.pts - a.pts) }))).filter(t => t.s.every(s => s.n.length));
+  // The one bench move worth the most points in each loss, kept only if it would have won the game.
+  const calls = losses.flatMap(g => {
+    const r = seasons[g.y].box[g.w][line(g.y, g.me).id], can = (b, s) => (s[1] === "FLEX" ? ["RB", "WR", "TE"] : [s[1]]).includes(players[b[0]]?.[1]);
+    const best = r.filter(b => b[1] === "Bench").flatMap(b => r.filter(s => s[1] !== "Bench" && s[1] !== "IR" && can(b, s)).map(s => ({ ...g, b, s, d: b[2] - s[2] }))).sort((a, z) => z.d - a.d)[0];
+    return best && best.d > g.pa - g.pf ? [best] : [];
+  });
+  const full = YEARS.flatMap(y => Array.from({ length: seasons[y].reg }, (_, i) => { const g = LOG.filter(g => g.y === y && g.w === i + 1); return { y, w: i + 1, avg: sum(g, x => x.pf) / (g.length || 1) }; })).sort((a, b) => b.avg - a.avg)[0];
+  const ROUNDS = { 15: "First round", 16: "Semifinal", 17: "Final" };
+
+  const fame = [
+    ["Highest scores", `The most points by one team in one week. The best week for the whole league was ${at(full)}, when teams averaged ${fix(full.avg)}.`,
+      five(LOG, g => g.pf).map(g => ({ o: [g.me, g.them], y: g.y, when: at(g), num: fix(g.pf, 2), head: `${g.me} over ${g.them}`, text: `${g.them} scored ${fix(g.pa, 2)}.` }))],
+    ["Best late draft picks", "Round 7 or later. The number is points as a starter for the team that drafted them.",
+      five(picks.filter(p => p.r >= 7), p => p.as.pts).map(p => ({ o: [p.o], y: p.y, when: `${p.y} draft`, num: fix(p.as.pts), head: `${p.o} takes ${name(p.p)}`, text: `Round ${p.r}, pick ${p.n}. Started ${p.as.n} times.` }))],
+    ["Best pickups", "The number is points as a starter after the pickup.",
+      five(YEARS.flatMap(y => seasons[y].adds.map(a => ({ ...a, y, o: team(y, a.t).o }))), a => a.pts).map(a => ({ o: [a.o], y: a.y, when: at(a), num: fix(a.pts), head: `${a.o} adds ${name(a.p)}`, text: `${a.k === "W" ? "A waiver claim" : "A free agent"} who started ${a.n} times.` }))],
+    ["Biggest comebacks", "The number is how far behind the winner was going into Sunday night or Monday.",
+      five(wins.filter(g => g.cb), g => g.cb[0]).map(g => { const r = seasons[g.y].box[g.w][line(g.y, g.me).id].filter(e => g.cb[2].includes(e[0])).sort((a, b) => b[2] - a[2]).slice(0, 2); return { o: [g.me, g.them], y: g.y, when: at(g), num: fix(g.cb[0], 2), head: `${g.me} over ${g.them}`, text: `${g.me} was behind going into ${g.cb[1]}. Then ${list(r.map(e => `${name(e[0])} scored ${fix(e[2])}`))}.` }; })],
+    ["Biggest playoff upsets", "Ranked by the gap between the two regular season records.",
+      five(wins.filter(g => g.t === "W").map(g => ({ g, a: line(g.y, g.me), b: line(g.y, g.them) })), x => x.b.w / (x.b.w + x.b.l) - x.a.w / (x.a.w + x.a.l)).map(({ g, a, b }) => ({ o: [g.me, g.them], y: g.y, when: `${ROUNDS[g.w]}, ${g.y}`, num: `${wl(a)} over ${wl(b)}`, head: `${g.me} over ${g.them}`, text: `${fix(g.pf, 2)} to ${fix(g.pa, 2)}.` }))]];
+  const shame = [
+    ["Worst trades", "The number is points each side got from its new players while they were starting. Only trades where players went both ways count.",
+      five(swaps, t => t.s[0].pts - t.s[1].pts).map(t => ({ o: t.s.map(s => s.o), y: t.y, when: `Before ${at(t)}`, num: `${fix(t.s[0].pts, 0)} to ${fix(t.s[1].pts, 0)}`, head: `${t.s[0].o} fleeces ${t.s[1].o}`, text: `${t.s[1].o} gave up ${list(t.s[0].n)} for ${list(t.s[1].n)}.` }))],
+    ["Worst early picks", "Rounds 1 and 2. The number is how far the player's season fell below the average pick in that round.",
+      five(picks.filter(p => p.r <= 2), p => norm[p.r - 1] - p.pts).map(p => ({ o: [p.o], y: p.y, when: `${p.y} draft`, num: `−${fix(norm[p.r - 1] - p.pts, 0)}`, head: `${p.o} takes ${name(p.p)}`, text: `Pick ${p.n}. He scored ${p.pts} points all season.` }))],
+    ["Worst bench calls", "Losses that one swap would have turned into a win. The number is what that swap was worth.",
+      five(calls, c => c.d).map(c => ({ o: [c.me, c.them], y: c.y, when: at(c), num: fix(c.d), head: `${c.me} benches ${name(c.b[0])}`, text: `He scored ${fix(c.b[2])}. ${name(c.s[0])} started and scored ${fix(c.s[2])}. ${c.me} lost to ${c.them} by ${fix(c.pa - c.pf, 2)}.` }))],
+    ["Toughest losses", "The most points that still lost.",
+      five(losses, g => g.pf).map(g => ({ o: [g.me, g.them], y: g.y, when: at(g), num: fix(g.pf, 2), head: `${g.me} loses to ${g.them}`, text: `${g.them} scored ${fix(g.pa, 2)}.` }))],
+    ["Lowest scores", "The fewest points by one team in one week.",
+      five(LOG, g => -g.pf).map(g => ({ o: [g.me, g.them], y: g.y, when: at(g), num: fix(g.pf, 2), head: `${g.me} loses to ${g.them}`, text: `${g.them} scored ${fix(g.pa, 2)}.` }))]];
+
+  const story = (y, t) => { const s = STORIES[y]; return s.lead?.title === t ? [s.lead.num, t, s.lead.body.slice(0, 2).join(" ")] : s.stories.find(x => x[1] === t); };
+  const link = x => `<a href="#${x.y}">${x.when}</a>`;
+  const block = ([title, sub, [top, ...rest]]) => {
+    const n = HALL.notes[top.num], note = Array.isArray(n) ? story(...n)[2] : n;
+    return `<div class="hall"><div><h2>${title}</h2><p>${sub}</p></div><article class="plaque" ${own(...top.o)}><span class="num">${top.num}</span><h3>${top.head}</h3><p>${note ? esc(note) : top.text}</p>${link(top)}</article>
+    <ol start="2">${rest.map(x => `<li ${own(...x.o)}><span class="num">${x.num}</span><div><h3>${x.head}</h3><p>${x.text}</p>${link(x)}</div></li>`).join("")}</ol></div>`;
+  };
+  return `<section class="band turf"><div class="in"><h1>Hall of fame</h1><p>The biggest moments from every season, good and bad.</p></div></section>
+  <section class="band"><div class="in"><h2>The moments</h2><div class="stories">${HALL.moments.map(([y, t]) => [y, story(y, t)]).map(([y, s]) => `<article ${named(s[1] + ". " + s[2])}><span class="num">${s[0]}</span><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><a href="#${y}">${y}</a></article>`).join("")}</div></div></section>
+  <section class="band" style="padding-top:0"><div class="in">${fame.map(block).join("")}</div></section>
+  <section class="band shame"><div class="in"><h2>Hall of shame</h2><p>Somebody has to be in here too.</p></div></section>
+  <section class="band shamed"><div class="in">${shame.map(block).join("")}</div></section>`;
+}
+
 /* ---------- pages ---------- */
-const PAGES = [...YEARS.map(y => [y, y, () => season(y)]), ["records", "Record book", records], ["managers", "Managers", managers]];
+const PAGES = [...YEARS.map(y => [y, y, () => season(y)]), ["hall", "Hall of fame", hall], ["records", "Record book", records], ["managers", "Managers", managers]];
 const main = document.getElementById("main"), nav = document.getElementById("nav");
 nav.innerHTML = PAGES.map(p => `<a href="#${p[0]}">${p[1]}</a>`).join("");
 let watch, me = "", page;

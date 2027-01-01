@@ -2,7 +2,7 @@
 
 Every season ESPN has for our fantasy football league, from 2022 to 2026.
 
-Open `index.html` in a browser. There is nothing to install.
+See it at https://theoh32.github.io/the-boys-archive/, or open `index.html` in a browser. There is nothing to install.
 
 ## What is in here
 

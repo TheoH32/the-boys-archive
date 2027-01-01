@@ -3,7 +3,7 @@
 window.STORIES = {
   2026: {
     title: "A 6-9 team is one win from the title",
-    intro: "Theo got the last playoff spot on points, knocked out 14-1 Brady, and plays Drew in the final. Week 17 runs from Dec 31 to Jan 4.",
+    intro: "Theo got the last playoff spot on points, knocked out 14-1 Brady, and plays Drew for the title. Week 17 is the championship, and it runs from Dec 31 to Jan 4.",
     finalists: ["Theo", "Drew"],
     tape: {
       note: "Projections are ESPN's, taken on Dec 31.",
@@ -13,13 +13,13 @@ window.STORIES = {
         ["0", "Wins against each other in 2026", "2"],
         ["7", "Wins against each other, all time", "4"],
         ["2", "Titles", "0"],
-        ["145.3", "Projected for the final", "127.4"]
+        ["145.3", "Projected for the championship", "127.4"]
       ]
     },
     lead: {
       title: "Four seconds",
       body: [
-        "On Thursday, Dec 31, reports said Christian McCaffrey would likely miss Week 17 with a kidney issue. McCaffrey is Drew's first-round pick. His backup on the 49ers, Kaelon Black, was sitting in free agency.",
+        "Week 17 is the championship, one game between Theo and Drew for the title. On Thursday, Dec 31, reports said Christian McCaffrey would likely miss it with a kidney issue. McCaffrey is Drew's first-round pick. His backup on the 49ers, Kaelon Black, was sitting in free agency.",
         "Theo got there first. Black was in Theo's lineup at 3:42:00 PM. Four seconds later, Drew moved McCaffrey to the bench.",
         "Omarion Hampton took McCaffrey's spot. ESPN projects 10.8 points for Hampton and 15.1 for Black. One day earlier, Drew had cut Alvin Kamara to carry a second defense."
       ],
@@ -68,7 +68,8 @@ window.STORIES = {
       13: "Brady needed CeeDee Lamb on Monday night to stay unbeaten, and he scored 19.9. Zach Charbonnet's 26 saved Tristan the same night.",
       14: "Theo lost a 32.58 lead in one game. Liam lost a 19.62 lead on Monday when Jakobi Meyers and Chris Boswell scored 31.5 for Tyler. DJ Moore got Brady to 14-0.",
       15: "Drew ended Brady's perfect season on Monday night. Theo lost to Ty for the third time and made the playoffs anyway.",
-      16: "Semifinals. Theo beat Brady by 43.80 and Drew beat Liam by 2.26. Both top seeds went out."
+      16: "Semifinals. Theo beat Brady by 43.80 and Drew beat Liam by 2.26. Both top seeds went out.",
+      17: "The championship. Theo plays Drew for the title. Still to play."
     }
   },
   2025: {
@@ -77,7 +78,7 @@ window.STORIES = {
     finalists: ["Liam", "Tyler"],
     stories: [
       ["203.50", "The best playoff score ever", "Liam beat Brady 203.50 to 147.10 in the semifinal. Brock Purdy and Chase Brown scored 30.9 each. It is the second-highest score in league history. Brady had the most points of the regular season and went out anyway."],
-      ["46.6", "Derrick Henry wins the final", "Henry ran for 216 yards and 4 touchdowns in Week 17. With Bijan Robinson, Purdy and Chase Brown, four players scored 151 points. Tyler's whole team scored 135.04."],
+      ["46.6", "Derrick Henry wins the final", "Henry ran for 216 yards and 4 touchdowns in the Week 17 championship. With Bijan Robinson, Purdy and Chase Brown, four players scored 151 points. Tyler's whole team scored 135.04."],
       ["294 to 46", "The Pickens trade", "In Week 3 Tristan sent George Pickens and DeVonta Smith to Tyler for Jordan Mason. Pickens and Smith scored 294 points for Tyler. Mason scored 45.6 for Tristan, who finished last."],
       ["371.1", "The highest-scoring game ever", "Theo beat Elliot 195.50 to 175.60 in Week 10. Theo was 29.20 behind before the late games. Elliot's 175.60 is the most points ever scored in a loss."],
       ["52.9", "Gibbs goes off", "Jahmyr Gibbs scored 52.9 for Theo against Tristan in Week 12. It was the best game by any player that season."],

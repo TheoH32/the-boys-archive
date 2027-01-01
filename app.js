@@ -54,7 +54,7 @@ function field(svg, y) {
     if (w && (W > 640 || w % 2)) h += `<text class="yard" x="${X(w) - (X(1) - X(0)) / 2}" y="${H - 10}" text-anchor="middle">${w}</text>`;
   }
   h += `<text x="${X(s.reg) + 6}" y="18">${W > 640 ? "Playoffs" : ""}</text>`;
-  h += `<rect x="${R}" y="0" width="${ez}" height="${H}" fill="#ffd21f"/><text class="big" transform="translate(${R + ez / 2 + 10} ${H / 2}) rotate(-90)" text-anchor="middle">${live ? "The final" : esc(st.finalists[0]) + " wins it"}</text>`;
+  h += `<rect x="${R}" y="0" width="${ez}" height="${H}" fill="#ffd21f"/><text class="big" transform="translate(${R + ez / 2 + 10} ${H / 2}) rotate(-90)" text-anchor="middle">${live ? "Championship" : esc(st.finalists[0]) + " wins it"}</text>`;
   const tone = o => o === st.finalists[0] ? "#ffd21f" : o === st.finalists[1] ? "#ff9a78" : "#ffffff";
   const rank = o => (o === me) * 2 + st.finalists.includes(o), order = [...routes].sort((a, b) => rank(a.o) - rank(b.o));
   order.forEach((r, i) => {
@@ -87,7 +87,7 @@ function game(y, g, prev) {
 function weeks(y) {
   const s = seasons[y], notes = STORIES[y].weeks;
   const rows = Array.from({ length: 17 }, (_, i) => i + 1).map(w => {
-    const gs = s.games.filter(g => g.w === w), note = notes?.[w] ?? (notes && !gs.some(isOver) ? "Still to play." : "");
+    const gs = s.games.filter(g => g.w === w), note = notes?.[w] ?? "";
     return `<div class="week ${notes ? "" : "plain"}"><div class="num"><small>Week</small>${w}</div>${notes ? `<p><span ${named(note)}>${esc(note)}</span></p>` : ""}<div class="games">${gs.sort((a, b) => "WCL".indexOf(a.t) - "WCL".indexOf(b.t)).map((g, i, a) => game(y, g, a[i - 1])).join("")}</div></div>`;
   }).join("");
   return `<section class="band"><div class="in"><h2>Week by week</h2><p>Open any game for the full box score, bench included.</p><br>${rows}</div></section>`;
@@ -123,11 +123,11 @@ function season(y) {
   const st = STORIES[y], f = st.finalists, fin = seasons[y].games.find(g => g.w === 17 && g.t === "W"), done = isOver(fin);
   const score = o => team(y, fin.h).o === o ? fin.hs : fin.as_;
   const tape = st.tape && !done
-    ? `<div class="tape"><div class="who"><span class="num" ${own(f[0])}>${f[0]}</span><span>The final</span><span class="num" ${own(f[1])}>${f[1]}</span></div>${st.tape.rows.map(r => `<div><span class="num" ${own(f[0])}>${r[0]}</span><span>${r[1]}</span><span class="num" ${own(f[1])}>${r[2]}</span></div>`).join("")}</div><p class="cap">${st.tape.note}</p>`
-    : `<div class="tape"><div class="who"><span class="num" ${own(f[0])}>${f[0]}</span><span>The final</span><span class="num" ${own(f[1])}>${f[1]}</span></div><div><span class="num" ${own(f[0])}>${fix(score(f[0]), 2)}</span><span>${f[0]} won by ${fix(score(f[0]) - score(f[1]), 2)}</span><span class="num" ${own(f[1])}>${fix(score(f[1]), 2)}</span></div></div>`;
+    ? `<div class="tape"><div class="who"><span class="num" ${own(f[0])}>${f[0]}</span><span>Week 17 championship</span><span class="num" ${own(f[1])}>${f[1]}</span></div>${st.tape.rows.map(r => `<div><span class="num" ${own(f[0])}>${r[0]}</span><span>${r[1]}</span><span class="num" ${own(f[1])}>${r[2]}</span></div>`).join("")}</div><p class="cap">${st.tape.note}</p>`
+    : `<div class="tape"><div class="who"><span class="num" ${own(f[0])}>${f[0]}</span><span>Week 17 championship</span><span class="num" ${own(f[1])}>${f[1]}</span></div><div><span class="num" ${own(f[0])}>${fix(score(f[0]), 2)}</span><span>${f[0]} won by ${fix(score(f[0]) - score(f[1]), 2)}</span><span class="num" ${own(f[1])}>${fix(score(f[1]), 2)}</span></div></div>`;
   const lead = st.lead ? `<section class="band turf"><div class="in lead"><div><h2>${st.lead.title}</h2>${st.lead.body.map(p => `<p><span ${named(p)}>${esc(p)}</span></p>`).join("")}</div><div><ol class="steps">${st.lead.steps.map((x, i, a) => `<li class="${i >= a.length - 3 ? "hot" : ""}"><span ${named(x[1])}><b>${x[0]}</b>${esc(x[1])}</span></li>`).join("")}</ol><p class="small">${st.lead.foot}</p></div></div></section>` : "";
   return `<section class="band turf hero"><div class="in"><h1>${esc(st.title)}</h1><p>${esc(st.intro)}</p></div></section><svg class="field" role="img" aria-label="Each team's wins minus losses by week in ${y}. ${f.join(" and ")} reach the final."></svg>
-  <section class="band" style="padding-top:0"><div class="in"><p class="cap">Each line goes up with a win and down with a loss. An X marks a playoff exit.</p><br><br>${tape}</div></section>${lead}
+  <section class="band" style="padding-top:0"><div class="in"><p class="cap">Each line goes up with a win and down with a loss. An X marks a playoff exit. Week 17 is the championship.</p><br><br>${tape}</div></section>${lead}
   <section class="band"><div class="in"><h2>What happened</h2><div class="stories">${st.stories.map(x => `<article ${named(x[1] + ". " + x[2])}><span class="num">${x[0]}</span><h3>${esc(x[1])}</h3><p>${esc(x[2])}</p></article>`).join("")}</div></div></section>
   ${weeks(y)}${standings(y)}${trades(y)}${pickups(y)}${draft(y)}`;
 }

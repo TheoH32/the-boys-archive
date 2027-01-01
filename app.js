@@ -209,7 +209,7 @@ function hall() {
     ["Lowest scores", "The fewest points by one team in one week.",
       five(LOG, g => -g.pf).map(g => ({ o: [g.me, g.them], y: g.y, when: at(g), num: fix(g.pf, 2), head: `${g.me} loses to ${g.them}`, text: `${g.them} scored ${fix(g.pa, 2)}.` }))]];
 
-  const story = (y, t) => { const s = STORIES[y]; return s.lead?.title === t ? [s.lead.num, t, s.lead.body.slice(0, 2).join(" ")] : s.stories.find(x => x[1] === t); };
+  const story = (y, t) => STORIES[y].stories.find(x => x[1] === t);
   const link = x => `<a href="#${x.y}">${x.when}</a>`;
   const block = ([title, sub, [top, ...rest]]) => {
     const n = HALL.notes[top.num], note = Array.isArray(n) ? story(...n)[2] : n;

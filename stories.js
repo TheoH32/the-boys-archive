@@ -18,7 +18,6 @@ window.STORIES = {
     },
     lead: {
       title: "Four seconds",
-      num: "0:04",
       body: [
         "On Thursday, Dec 31, reports said Christian McCaffrey would likely miss Week 17 with a kidney issue. McCaffrey is Drew's first-round pick. His backup on the 49ers, Kaelon Black, was sitting in free agency.",
         "Theo got there first. Black was in Theo's lineup at 3:42:00 PM. Four seconds later, Drew moved McCaffrey to the bench.",
@@ -134,7 +133,6 @@ window.STORIES = {
 window.HALL = {
   // Hand-picked stories from above: [year, title].
   moments: [
-    [2026, "Four seconds"],
     [2025, "Derrick Henry wins the final"],
     [2024, "Chase's big night"],
     [2023, "The trade that won the title"],

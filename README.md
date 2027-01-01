@@ -4,6 +4,8 @@ Every season ESPN has for our fantasy football league, from 2022 to 2026.
 
 See it at https://theoh32.github.io/the-boys-archive/, or open `index.html` in a browser. There is nothing to install.
 
+Pick your name under Highlight to mark everything about you in yellow. Nothing gets hidden, and the site remembers your pick.
+
 ## What is in here
 
 - `index.html`, `style.css`, `app.js`: the site.
